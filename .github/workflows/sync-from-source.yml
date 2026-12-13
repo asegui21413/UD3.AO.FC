@@ -14,6 +14,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Download binary files from source
         run: |
@@ -44,17 +46,14 @@ jobs:
           curl -fsSL -o "Windows/WPS-Office/quadern_notes_professorat.odt" \
             "$BASE/Windows/WPS-Office/quadern_notes_professorat.odt"
 
-          ls -la
-          ls -la Ubuntu/LibreOffice "Ubuntu/WPS Office" Windows/OpenOffice Windows/WPS-Office
-
       - name: Commit and push
         run: |
-          git config user.name "asegui21413"
-          git config user.email "asegui21413@iesjoanramis.org"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
           if git diff --cached --quiet; then
             echo "No changes"
             exit 0
           fi
           git commit -m "Añadir archivos binarios desde RamisJoanSigma/UD3.AO.FC (JoanGomila -> AlexSegui)"
-          git push
+          git push origin HEAD:main
