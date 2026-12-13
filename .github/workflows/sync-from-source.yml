@@ -1,0 +1,60 @@
+name: Sync binary files from RamisJoanSigma/UD3.AO.FC
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/sync-from-source.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download binary files from source
+        run: |
+          set -euo pipefail
+          BASE="https://raw.githubusercontent.com/RamisJoanSigma/UD3.AO.FC/main"
+
+          curl -fsSL -o "Tasca3.A.Exercici7.AlexSegui.xlsx" \
+            "$BASE/Tasca3.A.Exercici7.JoanGomila.xlsx"
+
+          mkdir -p "Ubuntu/LibreOffice" "Ubuntu/WPS Office" \
+                   "Windows/OpenOffice" "Windows/WPS-Office"
+
+          curl -fsSL -o "Ubuntu/LibreOffice/checklist.ods" "$BASE/Ubuntu/LibreOffice/checklist.ods"
+          curl -fsSL -o "Ubuntu/LibreOffice/checklist.odt" "$BASE/Ubuntu/LibreOffice/checklist.odt"
+          curl -fsSL -o "Ubuntu/LibreOffice/factura.ods" "$BASE/Ubuntu/LibreOffice/factura.ods"
+          curl -fsSL -o "Ubuntu/LibreOffice/factura.odt" "$BASE/Ubuntu/LibreOffice/factura.odt"
+
+          curl -fsSL -o "Ubuntu/WPS Office/llista_notes_finals.xlsx" \
+            "$BASE/Ubuntu/WPS%20Office/llista_notes_finals.xlsx"
+          curl -fsSL -o "Ubuntu/WPS Office/quadern_notes_professorat.xlsx" \
+            "$BASE/Ubuntu/WPS%20Office/quadern_notes_professorat.xlsx"
+
+          curl -fsSL -o "Windows/OpenOffice/checklist.odt" "$BASE/Windows/OpenOffice/checklist.odt"
+          curl -fsSL -o "Windows/OpenOffice/factura.odt" "$BASE/Windows/OpenOffice/factura.odt"
+
+          curl -fsSL -o "Windows/WPS-Office/llista_notes_finals (1).odt" \
+            "$BASE/Windows/WPS-Office/llista_notes_finals%20(1).odt"
+          curl -fsSL -o "Windows/WPS-Office/quadern_notes_professorat.odt" \
+            "$BASE/Windows/WPS-Office/quadern_notes_professorat.odt"
+
+          ls -la
+          ls -la Ubuntu/LibreOffice "Ubuntu/WPS Office" Windows/OpenOffice Windows/WPS-Office
+
+      - name: Commit and push
+        run: |
+          git config user.name "asegui21413"
+          git config user.email "asegui21413@iesjoanramis.org"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No changes"
+            exit 0
+          fi
+          git commit -m "Añadir archivos binarios desde RamisJoanSigma/UD3.AO.FC (JoanGomila -> AlexSegui)"
+          git push
